@@ -2,8 +2,10 @@
 :root{--vh:100dvh;--vt:0px;--ust:env(safe-area-inset-top,0px);--alt:env(safe-area-inset-bottom,0px)}
 html,body{overscroll-behavior:none;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 button,a,img,figure{-webkit-touch-callout:none}
-/* Ekranın dışında kalan her pay da aynı duvarla dolar */
-html{background:var(--duvar,#0f4450) var(--duvar-resim) 50% 0/100% max(var(--vh),820px)!important;background-blend-mode:multiply!important}html[data-duvar=boya]:not([data-renkli]){background-blend-mode:normal!important}html body{background:none!important}
+/* iPhone hatası (WebKit 301108, 323403): ana ekrandan açılan uygulamaya ekranın boyu saat şeridi kadar kısa verilir ve altı hiç çizilmez.
+   Sayfanın kendisi ekran boyunda ve kaydırılabilir olunca iPhone tam boyu verir. Bu yüzden burada html ve body'de overflow kapatılmaz. */
+@media (display-mode:standalone),(display-mode:fullscreen){html{height:max(100%,min(100lvh,calc(100% + env(safe-area-inset-top,0px))));overflow:visible}body{height:100%;overflow:visible}}
+html[data-tek]{height:max(100%,min(100lvh,calc(100% + env(safe-area-inset-top,0px))));overflow:visible}[data-tek] body{height:100%;overflow:visible}
 #ekran{position:fixed;left:0;right:0;margin:0 auto;top:var(--vt);width:min(100vw,480px);height:var(--vh);overflow:hidden;overflow:clip;user-select:none;-webkit-user-select:none}
 #odak{position:fixed;left:50%;top:40%;width:1px;height:1px;opacity:0;border:0;padding:0;font-size:16px;pointer-events:none}
 .ev,.konu{position:absolute;inset:0;display:flex;flex-direction:column;background:var(--duvar,#0f4450) var(--duvar-resim) 50% 0/100% max(100%,820px);background-blend-mode:multiply}
