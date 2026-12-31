@@ -1,0 +1,49 @@
+/* Dokunmatik tablet: aynı oda ve aynı defter, parmağa göre. Fareyle kullanılan bilgisayarda bunların hiçbiri geçerli değil */
+:root{--vh:100dvh;--vt:0px}
+[data-dokun],[data-dokun] body{overscroll-behavior:none;touch-action:manipulation;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+[data-dokun] :is(button,a,img,figure){-webkit-touch-callout:none}
+[data-dokun] #sahne{-webkit-user-select:none}[data-dokun] :is(.akis,.ad-yaz){-webkit-user-select:text}
+[data-dokun] :is(.kitap,.post){-webkit-user-drag:none}
+[data-dokun]{overflow:hidden}[data-dokun] body{position:fixed;inset:0;width:100%;height:100%;overflow:clip} /* taşan oda sayfayı büyütmesin, kaydırmasın */
+#odak{position:fixed;left:50%;top:30%;width:1px;height:1px;opacity:0;border:0;padding:0;font-size:16px;pointer-events:none}
+[data-dokun] .kagit{touch-action:pan-y}[data-dokun] .akis figure,[data-dokun] .akis figure *{touch-action:none}[data-dokun] .raf{touch-action:none}
+[data-dokun] .nesne:hover:not(:active),[data-dokun] .alet:hover:not([aria-pressed=true],:active),[data-dokun] .zarf:hover:not(:active){background:none}
+[data-dokun] :is(.kitap,.post,.kart,.kagitcik):hover:not(:active){transform:none}
+[data-dokun] .kagitcik.yeni:hover:not(:active){background:none}[data-dokun][data-tema=gunduz] .kagitcik.yeni:hover:not(:active){background:#fff3cf80}
+/* Küçük düğmelerin dokunma alanı görünenden büyük */
+[data-dokun] .kapat{position:relative}
+[data-dokun] :is(.secenek,.kapat,.kose,.foto-sil,.foto-boy)::after{content:"";position:absolute;inset:-11px}
+[data-dokun] .cetvel a{padding-block:11px;margin-block:-11px}
+[data-dokun] .akis{font-size:17px;line-height:26px}[data-dokun] .akis :is(p,li){min-height:26px}
+[data-dokun] .no{top:662px;font-size:17px;line-height:20px}
+[data-dokun] .tutulan{opacity:.35}.tut-hayalet{position:fixed!important;z-index:40;margin:0!important;pointer-events:none;transition:none!important;transform-origin:0 0!important;transform:scale(calc(var(--olcu)*1.06)) rotate(2deg)!important;filter:drop-shadow(0 14px 10px #0008)}
+[data-dokun] .basili{transform:scale(1.05)!important}
+
+/* Klavyenin üstündeki kalem kutusu */
+.kutum{position:fixed;left:50%;top:calc(var(--vt) + var(--vh) - 96px);width:min(100vw,720px);height:96px;transform:translateX(-50%);z-index:12;pointer-events:auto;display:grid;grid-template-columns:repeat(6,1fr);padding:0 .6%;background:url(img/tab-kutu.webp) 50% 0/100% 100%;box-shadow:0 -4px 12px #0006}
+[data-tema=gunduz] .kutum{background-image:url(img/tab-kutu-gunduz.webp)}
+.kutum button{position:relative;touch-action:manipulation}.kutum span{position:absolute;left:6%;right:8%;top:66%;height:18%;display:grid;place-items:center;font:700 14px/16px var(--daktilo);letter-spacing:-.4px;color:#14453f}
+.kutum button[aria-pressed=true]{background:radial-gradient(closest-side,#ffe07acc,#ffe07a00)}.kutum button[aria-pressed=true] span{color:#a3283a}
+
+/* Pencereler klavyenin üstünde kalan yere sığar */
+[data-dokun] .panel{inset:var(--vt) 0 calc(100% - var(--vt) - var(--vh)) 0;margin:auto;max-height:calc(var(--vh) - 24px)}[data-dokun] .panel.ayarlar{margin-right:max(3vw,16px)}
+[data-dokun] .panel .dug{min-height:44px}[data-dokun] .kapat{width:44px;height:44px;line-height:43px}[data-dokun] .menu button{padding:12px 16px}[data-dokun] .agac label{padding:9px 0}
+[data-dokun] .panel.hizli textarea{min-height:110px;max-height:calc(var(--vh) - 230px)}
+[data-dokun] #bildirim{bottom:auto;top:calc(var(--vt) + var(--vh) - 24px);translate:0 -100%}body:has(.kutum) #bildirim{top:calc(var(--vt) + var(--vh) - 110px)!important}
+
+/* Dik tutunca: rafın duvarı yumuşakça sürer */
+[data-dik] .raf .oda{inset:-175px -360px;mask-image:linear-gradient(#0000,#000 150px,#000 1095px,#0000 1245px);-webkit-mask-image:linear-gradient(#0000,#000 150px,#000 1095px,#0000 1245px)}
+[data-dik] .raf .oda .zemin{left:0;top:0}
+/* Dik tutunca: defter ekranın enini doldurur, zarf ve alt başlıklar altında durur */
+[data-dik] .masa::before{content:"";position:absolute;left:-360px;top:986px;width:2000px;height:max(252px,calc(var(--boy) - 986px));background:var(--masa-alt) 0 0/2000px 252px repeat-y;pointer-events:none}
+[data-dik] .masa>.zemin{clip-path:inset(0 0 89px)}
+[data-dik] .masa :is(.pati,.buhar){display:none}
+[data-dik] .masa .zarf{left:62px;top:906px;width:184px;height:112px;padding:78px 0 0;font-size:15px;line-height:20px;background:var(--zarf) 0 0/100% 100%;filter:drop-shadow(2px 5px 4px #0006);transform:none}
+[data-dik] .masa .blok{left:290px;top:908px;width:212px;height:101px;padding:0 0 32px 32px;font-size:17px}
+[data-dik] .masa .kayit{left:auto;right:240px;top:950px;color:#ffe7bd;transform:none}[data-dik][data-tema=gunduz] .masa .kayit{color:#5a3112}
+[data-dik] .masa .kayit.hata{color:#fff;background:#b3261e;padding:4px 10px}
+[data-dik] .masa .postlar{left:52px;top:1046px;width:1010px;height:calc(var(--boy) - 1046px - 14px);display:grid;grid-template-columns:repeat(4,1fr);gap:16px 4px;align-content:start;padding:6px 0 20px}
+[data-dik] .masa .post{width:236px;height:87px;margin-left:8px}[data-dik] .masa .post img{width:236px;height:81px}[data-dik] .masa .post span{width:172px;height:62px;font-size:26px;line-height:25px}[data-dik] .masa .post span.uzun{font-size:21px;line-height:20px}
+[data-dik] .masa .post i{width:192px;height:62px}
+[data-dik] .masa .post.once{box-shadow:-5px 0 0 #ffd35c}[data-dik] .masa .post.sonra{box-shadow:5px 0 0 #ffd35c}
+[data-dik] .akis{font-size:19px;line-height:28px}[data-dik] .akis :is(p,li){min-height:28px}[data-dik] .akis h2{font-size:35px;line-height:37px}

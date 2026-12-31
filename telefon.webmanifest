@@ -1,0 +1,2 @@
+{"id":"/telefon","name":"Not Defterim","short_name":"Not Defterim","description":"Kişisel not defteri. Notlar yalnız bu telefonda durur.","lang":"tr","start_url":"./telefon.html","scope":"./","display":"standalone","orientation":"portrait","background_color":"#07323c","theme_color":"#0f4450",
+"icons":[{"src":"img/simge-192.png","sizes":"192x192","type":"image/png"},{"src":"img/simge-512.png","sizes":"512x512","type":"image/png"},{"src":"img/simge-maske.png","sizes":"512x512","type":"image/png","purpose":"maskable"}]}
