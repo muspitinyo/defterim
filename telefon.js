@@ -8,7 +8,7 @@ import { tutma as tut, tutulan, yutTik, ver, yedekVer, kurulumNotu } from './dok
 import { toparla as ortakToparla, listeYap } from './yazi.js';
 import { oda, tema, odaKur, esya, ayarPaneli, karsila } from './ayar.js';
 
-export const SURUM = '0.6.2';
+export const SURUM = '0.6.3';
 const KAPAK = [['isik', 'Lambalar'], ['mutfak', 'Mutfak'], ['ahsap', 'Ahşap'], ['ergo', 'Koltuk'], ['renk', 'Renkler'], ['akustik', 'Hoparlör'], ['kumas', 'Kumaş'], ['bitki', 'Bitkiler'], ['masa', 'Çalışma masası']];
 // Kitap çizimlerinin ölçüleri ve fotoğrafın yeri (uygulama.js ile aynı)
 const KITAP = [{w:167,h:256,dip:250,foto:[36.4,26.3,113.4,134.2],aci:.71},{w:162,h:237,dip:231,foto:[34.6,25.4,110.3,124.1],aci:-.21},{w:165,h:266,dip:260,foto:[35.5,26.6,112.6,139.8],aci:.46},{w:164,h:246,dip:240,foto:[34.7,26.4,111.5,128.7],aci:-.54},{w:160,h:243,dip:237.2,foto:[33.8,25.6,108.4,126.9],aci:.55},{w:166,h:264,dip:257.7,foto:[35.6,26,112.8,137.8],aci:-.66},{w:163,h:238,dip:232.2,foto:[34.5,25.4,111,124.6],aci:.23},{w:163,h:257,dip:250.6,foto:[35.8,25.8,110.1,133.8],aci:-.78}];
@@ -35,11 +35,14 @@ const guvenli = f => async (...a) => { try { return await f(...a); } catch (e) {
 
 // ---------- Ekran ölçüsü: klavye açılınca görünen alan küçülür, sayfa onun içine sığar
 const gorunen = window.visualViewport;
+const OLCEK = .56; // kitapların ve rafların boyu
 function boyutla() {
-  const h = gorunen?.height ?? innerHeight, t = gorunen?.offsetTop ?? 0;
+  let h = gorunen?.height ?? innerHeight; const t = gorunen?.offsetTop ?? 0;
+  // iPhone ana ekrandan açılınca görünen boyu saat şeridi kadar eksik bildiriyor; klavye kapalıyken ekranın gerçek boyu alınır
+  if (navigator.standalone && !acik?.odakta) { const tam = innerWidth < innerHeight ? Math.max(screen.width, screen.height) : Math.min(screen.width, screen.height); if (tam > h && tam - h < 100) h = tam; }
   if (gorunen && gorunen.scale > 1.02) return; // parmakla büyütülmüşse düzen oynamasın
   K.style.setProperty('--vh', h + 'px'); K.style.setProperty('--vt', t + 'px');
-  K.style.setProperty('--k', Math.min(innerWidth, 480) / 390 * .635);
+  K.style.setProperty('--k', Math.min(innerWidth, 480) / 390 * OLCEK);
   if (acik?.odakta) requestAnimationFrame(imleciGoster);
 }
 let sonEn = 0;
@@ -77,7 +80,7 @@ function odaGiy() {
   const koy = (a, r) => K.style.setProperty(a, `url(img/${r}.webp)`);
   K.toggleAttribute('data-renkli', !!renk); K.style.setProperty('--duvar', renk || 'transparent');
   koy('--duvar-resim', `tel-${K.dataset.duvar === 'tugla' ? 'tugla' : renk ? 'duvar' : 'oda'}${ek}-${tema()}`);
-  koy('--tahta', 'tel-tahta' + g); koy('--cetvel', 'tel-cetvel' + g); koy('--kutu', 'tel-kutu' + g); koy('--kagit-resim', 'tel-kagit' + g);
+  koy('--tahta', 'tel-tahta' + ek + g); koy('--dolap', 'tel-dolap' + g); koy('--cetvel', 'tel-cetvel' + g); koy('--kutu', 'tel-kutu' + g); koy('--kagit-resim', 'tel-kagit' + g);
 }
 
 // ---------- Kapaklar
@@ -104,7 +107,7 @@ function neZaman(t) {
 }
 const soruSayisi = s => { const n = d.agac(s.id).reduce((t, x) => t + bekleyen(x), 0); return n ? el('span', { class: 'sayac', title: `${n} soru cevap bekliyor` }, n > 99 ? '99' : n, el('i', {}, '?')) : null; };
 function kitapYap(s, i) {
-  const n = s.renk & 7, b = KITAP[n], kp = kapagi(s), en = Math.min(innerWidth, 480), k = en / 390 * .635, sutun = (en - 24) / SIRA, px = v => v * k + 'px';
+  const n = s.renk & 7, b = KITAP[n], kp = kapagi(s), en = Math.min(innerWidth, 480), k = en / 390 * OLCEK, sutun = (en - 24) / SIRA, px = v => v * k + 'px';
   const [fx, fy, fw, fh] = b.foto, fs = `left:${px(fx)};top:${px(fy)};width:${px(fw)};height:${px(fh)};transform:rotate(${b.aci}deg)`, at = fy + fh + 4;
   const a = el('a', { class: 'kitap' + (n === 0 ? ' koyu' : ''), href: '#/' + s.id, 'data-id': s.id, draggable: 'false', style: `left:${12 + sutun * (i % SIRA) + (sutun - b.w * k) / 2}px;top:${300 * k - TAHTA - b.dip * k + 2}px;width:${px(b.w)};height:${px(b.h)}` },
     el('img', { class: 'cilt', src: esya('kitap' + n), alt: '', draggable: 'false' }),
@@ -120,8 +123,8 @@ function evCiz() {
   const kitap = konu.map(kitapYap), raflar = el('nav', { class: 'raflar', 'aria-label': 'Konularım' }, Array.from({ length: sira }, (_, i) => el('div', { class: 'sira' }, kitap.slice(i * SIRA, i * SIRA + SIRA), i === sira - 1 && kediYap(), !konu.length && i === 0 && el('div', { class: 'ilk-not' }, el('b', {}, 'İlk defterini aç'), 'Aşağıdaki sarı deftere bas, yazmaya başla.'))));
   const e = el('section', { class: 'ev' + (panoAcik ? ' pano-acik' : '') },
     el('header', {}, el('h1', {}, 'Not Defterim'),
-      el('button', { class: 'esya', 'aria-label': 'Notlarda ara', onclick: araPanel }, el('img', { src: esya('tel-ara'), alt: '', width: 43, height: 46 })),
-      el('button', { class: 'esya', 'aria-label': 'Ayarlar', onclick: ayarlar }, el('img', { src: esya('tel-ayar'), alt: '', width: 52, height: 46 }))),
+      el('button', { class: 'esya', 'aria-label': 'Notlarda ara', onclick: araPanel }, el('img', { src: esya('tel-ara'), alt: '', width: 37, height: 40 })),
+      el('button', { class: 'esya', 'aria-label': 'Ayarlar', onclick: ayarlar }, el('img', { src: esya('tel-ayar'), alt: '', width: 45, height: 40 }))),
     el('button', { class: 'pano-kagit', 'aria-expanded': String(panoAcik), onclick: () => panoYap(true) }, 'Pano'),
     raflar,
     el('div', { class: 'alt-raf' }, el('button', { class: 'yeni-konu', 'aria-label': 'Yeni konu', onclick: () => { klavyeAc(); guvenli(yeniKonu)(); } }, el('img', { src: esya('tel-yeni'), alt: '' })), el('button', { class: 'hizli-kagit', onclick: () => hizliNot() }, 'Hızlı not')),
